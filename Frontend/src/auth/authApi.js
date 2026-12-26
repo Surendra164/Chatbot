@@ -7,10 +7,13 @@ export class AuthApiError extends Error {
   }
 }
 
+const apiBaseUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "") || "";
+
 export async function apiRequest(path, options = {}) {
+  const url = apiBaseUrl ? `${apiBaseUrl}/${path.replace(/^\/+/, "")}` : path;
   let response;
   try {
-    response = await fetch(path, {
+    response = await fetch(url, {
       ...options,
       credentials: "include",
       headers: {

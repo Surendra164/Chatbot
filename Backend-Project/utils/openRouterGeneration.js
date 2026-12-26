@@ -1,5 +1,7 @@
 const DEFAULT_MAX_TOKENS = 4096;
 const MAX_CONFIGURED_TOKENS = 1_000_000;
+const DEFAULT_OPENROUTER_TIMEOUT_MS = 240_000;
+const MAX_OPENROUTER_TIMEOUT_MS = 240_000;
 
 const GENERATION_ERROR_MESSAGES = {
   insufficientCredits: "Your OpenRouter account has insufficient available credits. Please add credits or select a free model.",
@@ -14,6 +16,20 @@ export function getOpenRouterMaxTokens(value) {
   if (typeof value !== "string" || !/^\d+$/.test(value.trim())) return DEFAULT_MAX_TOKENS;
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > MAX_CONFIGURED_TOKENS) return DEFAULT_MAX_TOKENS;
+  return parsed;
+}
+
+export function getOpenRouterTimeoutMs(value) {
+  if (value === undefined || value.trim() === "") return DEFAULT_OPENROUTER_TIMEOUT_MS;
+  if (!/^\d+$/.test(value.trim())) {
+    throw new Error("OPENROUTER_TIMEOUT_MS must be an integer between 1000 and 240000.");
+  }
+
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 1000 || parsed > MAX_OPENROUTER_TIMEOUT_MS) {
+    throw new Error("OPENROUTER_TIMEOUT_MS must be an integer between 1000 and 240000.");
+  }
+
   return parsed;
 }
 

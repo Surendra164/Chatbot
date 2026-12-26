@@ -21,11 +21,22 @@ const createToken = (id,email)=>{
 }
 
 
-const cookiesOption = {
-    httpOnly: true,
-    secure: false,
-    maxAge: 60*60*1000
+const sameSite = (process.env.COOKIE_SAME_SITE || "lax").toLowerCase();
+if (!["lax", "strict", "none"].includes(sameSite)) {
+    throw new Error("COOKIE_SAME_SITE must be one of: lax, strict, none");
 }
+
+const cookieAttributes = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production" || sameSite === "none",
+    path: "/",
+    sameSite,
+};
+
+const cookiesOption = {
+    ...cookieAttributes,
+    maxAge: 60 * 60 * 1000,
+};
 
 
 export const signup = async (req,res)=>{
@@ -148,10 +159,7 @@ export const login = async (req,res)=>{
 
 export const logout = async (req,res)=>{
     // logut
-    res.clearCookie("token",{
-        httpOnly: true,
-        secure: false,
-    })
+    res.clearCookie("token", cookieAttributes)
 
     res.status(200).json({
         message: "User Logged Out Successfully"
@@ -240,10 +248,7 @@ export const deleteAccount = async (req,res)=>{
       _id: userId
     });
 
-    res.clearCookie("token", {
-      httpOnly: true,
-      secure: false,
-    });
+    res.clearCookie("token", cookieAttributes);
 
     res.status(200).json({
       message: "Account deleted successfully"
